@@ -1,3 +1,5 @@
+package com.minipedidos;
+
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -12,11 +14,18 @@ public class KafkaAdminService {
 
     private final AdminClient adminClient;
 
+    public KafkaAdminService() {
+        this.adminClient = null;
+    }
+
     public KafkaAdminService(AdminClient adminClient) {
         this.adminClient = adminClient;
     }
 
     public List<String> listarTopico() {
+        if (adminClient == null) {
+            return Collections.emptyList();
+        }
         try {
             return adminClient.listTopics().names().get()
                     .stream()
@@ -28,6 +37,9 @@ public class KafkaAdminService {
     }
 
     public Map<String, String> consultarConfig(String nombre) {
+        if (adminClient == null) {
+            return Collections.emptyMap();
+        }
         try {
             Map<String, String> result = Collections.emptyMap();
             try {
@@ -48,6 +60,9 @@ public class KafkaAdminService {
 
     @SuppressWarnings("unchecked")
     public Map<String, Object> consultarTopico(String nombre) {
+        if (adminClient == null) {
+            return Collections.singletonMap("error", "AdminClient no disponible");
+        }
         try {
             Map<String, Object> result = Collections.emptyMap();
             try {
