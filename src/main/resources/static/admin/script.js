@@ -7,11 +7,11 @@ resultadoDiv.setAttribute("aria-live", "polite");
 document.body.appendChild(resultadoDiv);
 
 const operations = {
-    list: { title: "Listar tópicos", endpoint: "/api/topics", needsName: false },
-    consult: { title: "Consultar particiones y réplicas", endpoint: "/api/topics/config", needsName: false },
-    crear: { title: "Crear tópico", endpoint: "/api/topics", needsName: true },
-    config: { title: "Consultar configuraciones", endpoint: "/api/topics/config", needsName: false },
-    ret: { title: "Modificar retención", endpoint: "/api/topics/config", needsName: true }
+    list: { title: "Listar tópicos", endpoint: "/api/admin/kafka/topicos", method: "GET", needsName: false },
+    consult: { title: "Consultar particiones y réplicas", endpoint: "/api/admin/kafka/topicos/{nombre}", method: "GET", needsName: true },
+    crear: { title: "Crear tópico", endpoint: "/api/admin/kafka/topicos", method: "POST", needsName: true },
+    config: { title: "Consultar configuraciones", endpoint: "/api/admin/kafka/topicos/{nombre}/configuracion", method: "GET", needsName: true },
+    ret: { title: "Modificar retención", endpoint: "/api/admin/kafka/topicos/{nombre}/configuracion", method: "GET", needsName: true }
 };
 
 function crearCampoNombre(op) {
@@ -24,13 +24,6 @@ function crearCampoNombre(op) {
     return null;
 }
 
-function crearCampoRetencion() {
-    const div = document.createElement("div");
-    div.className = "field";
-    div.innerHTML = `<label for="field-ret-retention">Retencion en ms</label><input type="number" id="field-ret-retention" class="field-input" value="604800000" min="1">`;
-    return div;
-}
-
 function showField(op) {
     camposDiv.innerHTML = "";
     const opData = operations[op];
@@ -40,11 +33,6 @@ function showField(op) {
     if (opData.needsName) {
         const nombreCampo = crearCampoNombre(op);
         if (nombreCampo) camposDiv.appendChild(nombreCampo);
-    }
-
-    if (op === "ret") {
-        const retCampo = crearCampoRetencion();
-        if (retCampo) camposDiv.appendChild(retCampo);
     }
 }
 
@@ -70,7 +58,27 @@ function mostrarResultado(mensaje, correcto) {
 selectOp.addEventListener("change", () => {
     const op = selectOp.value;
     showField(op);
-    resultadoDiv.style.display = "none";
+    resultadoDiv.style.display = "none");
+});
+
+formAdmin.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const op = selectOp.value;
+    const opData = operations[op];
+    const nombre = document.getElementById("nombre-topico")?.value.trim() || "";
+
+    if (opData.needsName && (!nombre)) {
+        mostrarResultado("Ingrese el nombre del topic.", false);
+        return;
+    }
+
+    let url = opData.endpoint.replace("{nombre}", nombre);
+    try {
+        const result = await consultAPI(url, opData.method);
+        mostrarResultado("Operación exitosa: " + JSON.stringify(result), true);
+    } catch (error) {
+        mostrarResultado("Error: " + error.message, false);
+    }
 });
 
 // Inicializar al cargar
