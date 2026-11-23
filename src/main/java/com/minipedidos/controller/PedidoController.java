@@ -28,11 +28,11 @@ public class PedidoController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public synchronized Pedido crearPedido(@RequestBody Pedido pedido) {
+    public synchronized Pedido crearPedido(@Valid @RequestBody Pedido pedido) {
         pedido.setPedidoId(secuencia.incrementAndGet());
         pedido.setEstado("PENDIENTE");
         pedidos.add(pedido);
-        pedidoProducer.enviarPedido("Pedido creado - ID: " + pedido.getPedidoId());
+        pedidoProducer.enviarPedido(pedido);
         return pedido;
     }
 

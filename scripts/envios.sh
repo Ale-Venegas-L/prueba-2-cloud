@@ -13,21 +13,21 @@ echo ""
 echo "Enviando pedido 1: Notebook"
 curl -fsS -X POST "$URL" \
   -H "Content-Type: application/json" \
-  -d '{"producto":"Notebook","cantidad":2,"precio":450000.0}'
+  -d '{"cliente":"Ana","producto":"Notebook","cantidad":2}'
 
 echo ""
 echo ""
 echo "Enviando pedido 2: Mouse"
 curl -fsS -X POST "$URL" \
   -H "Content-Type: application/json" \
-  -d '{"producto":"Mouse","cantidad":3,"precio":15000.0}'
+  -d '{"cliente":"Luis","producto":"Mouse","cantidad":3}'
 
 echo ""
 echo ""
 echo "Enviando pedido 3: Teclado"
 curl -fsS -X POST "$URL" \
   -H "Content-Type: application/json" \
-  -d '{"producto":"Teclado","cantidad":1,"precio":35000.0}'
+  -d '{"cliente":"Marta","producto":"Teclado","cantidad":1}'
 
 echo ""
 echo ""

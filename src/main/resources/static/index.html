@@ -5,20 +5,39 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MiniPedidos V2 | Administración Kafka</title>
-    <link rel="stylesheet" href="css/estilos.css">
+    <link rel="stylesheet" href="style.css">
     <script src="script.js" defer></script>
 </head>
 
 <body>
+    <!-- Encabezado y sesion autenticada -->
     <header class="encabezado">
-        <h1>MiniPedidos V2</h1>
-        <p>Panel de Administración de Apache Kafka</p>
+        <div class="encabezado-contenido">
+            <div class="identidad-sistema">
+                <h1>MiniPedidos V2</h1>
+                <p>Panel de Administración de Apache Kafka</p>
+            </div>
+            <div id="panel-usuario" class="panel-usuario" aria-label="Información de la sesión">
+                <div class="informacion-usuario">
+                    <span class="etiqueta-usuario">Usuario conectado</span>
+                    <strong id="nombre-usuario">Cargando...</strong>
+                    <span id="rol-usuario">Verificando permisos...</span>
+                </div>
+                <!-- POST /logout con CSRF incorporado desde JavaScript -->
+                <form id="form-cerrar-sesion" action="/logout" method="post">
+                    <input type="hidden" id="csrf-logout" name="_csrf" value="">
+                    <button type="submit" id="btn-cerrar-sesion" disabled>
+                        Cerrar sesión
+                    </button>
+                </form>
+            </div>
+        </div>
     </header>
     <main class="contenedor">
         <section class="tarjeta">
             <h2>Administración de tópicos</h2>
-            <p>Consulta y administra tópicos, particiones,
-                réplicas y configuraciones de Apache Kafka.</p>
+            <p>Consulta y administra tópicos, particiones, réplicas
+                y configuraciones de Apache Kafka.</p>
             <form id="form-administracion">
                 <label for="operacion">Selecciona una operación</label>
                 <select id="operacion" name="operacion">
@@ -43,14 +62,7 @@
                 </div>
                 <div id="grupo-retencion" hidden>
                     <label for="retencion">Retención en días</label>
-                    <input type="number" id="retencion" name="retencion" min="1" value="7">
-                </div>
-                <div id="grupo-autorizacion" hidden>
-                    <label for="token-admin">Token administrativo</label>
-                    <input type="password" id="token-admin" name="token-admin" placeholder="Ingrese el token autorizado"
-                        autocomplete="off">
-                    <p>Este campo es obligatorio para operaciones
-                        que modifican Kafka.</p>
+                    <input type="number" id="retencion" name="retencion" min="1" max="30" value="7">
                 </div>
                 <button type="submit" id="btn-ejecutar" disabled>
                     Ejecutar operación
