@@ -1,7 +1,7 @@
 #!/bin/bash
 set -e
 
-KAFKA_BOOTSTRAP="localhost:9092"
+KAFKA_BOOTSTRAP="kafka-1:29092"
 TOPICO_PEDIDOS="pedidos-creados"
 TOPICO_ALERTAS="pedidos-alertas"
 
@@ -24,7 +24,7 @@ show_menu() {
 list_topics() {
     echo ""
     echo "Topics disponibles:"
-    docker exec kafka /opt/kafka/bin/kafka-topics.sh \
+    docker exec kafka-1 /opt/kafka/bin/kafka-topics.sh \
         --list \
         --bootstrap-server "$KAFKA_BOOTSTRAP"
     echo ""
@@ -35,7 +35,7 @@ check_topic_config() {
     local topic=$1
     echo ""
     echo "Configuracion de $topic:"
-    docker exec kafka /opt/kafka/bin/kafka-topics.sh \
+    docker exec kafka-1 /opt/kafka/bin/kafka-topics.sh \
         --describe \
         --topic "$topic" \
         --bootstrap-server "$KAFKA_BOOTSTRAP"
@@ -47,16 +47,18 @@ create_topic() {
     read -p "Nombre del topic: " topic
     read -p "Particiones [3]: " partitions
     partitions=${partitions:-3}
-    read -p "ReplicationFactor [1]: " replication
-    replication=${replication:-1}
+    read -p "ReplicationFactor [3]: " replication
+    replication=${replication:-3}
 
     echo "Creando topic $topic..."
-    docker exec kafka /opt/kafka/bin/kafka-topics.sh \
+    docker exec kafka-1 /opt/kafka/bin/kafka-topics.sh \
         --create \
         --topic "$topic" \
         --bootstrap-server "$KAFKA_BOOTSTRAP" \
         --partitions "$partitions" \
-        --replication-factor "$replication"
+        --replication-factor "$replication" \
+        --config min.insync.replicas=2 \
+        --config cleanup.policy=delete
 
     echo "Topic creado exitosamente."
     echo ""
@@ -66,7 +68,7 @@ create_topic() {
 consult_configs() {
     echo ""
     echo "Configuraciones del topic $TOPICO_PEDIDOS:"
-    docker exec kafka /opt/kafka/bin/kafka-configs.sh \
+    docker exec kafka-1 /opt/kafka/bin/kafka-configs.sh \
         --describe \
         --entity-type topics \
         --entity-name "$TOPICO_PEDIDOS" \
@@ -74,7 +76,7 @@ consult_configs() {
 
     echo ""
     echo "Configuraciones del topic $TOPICO_ALERTAS:"
-    docker exec kafka /opt/kafka/bin/kafka-configs.sh \
+    docker exec kafka-1 /opt/kafka/bin/kafka-configs.sh \
         --describe \
         --entity-type topics \
         --entity-name "$TOPICO_ALERTAS" \
@@ -91,7 +93,7 @@ modify_retencion() {
     retention=${retention:-604800000}
 
     echo "Modificando retencion para $topic..."
-    docker exec kafka /opt/kafka/bin/kafka-configs.sh \
+    docker exec kafka-1 /opt/kafka/bin/kafka-configs.sh \
         --alter \
         --entity-type topics \
         --entity-name "$topic" \

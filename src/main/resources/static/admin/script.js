@@ -295,9 +295,13 @@ document.addEventListener("DOMContentLoaded", () => {
                 "Las particiones deben estar entre 1 y 20."
             );
         }
-        if (factorReplicacion !== 1) {
+        if (
+            !Number.isInteger(factorReplicacion) ||
+            factorReplicacion < 1 ||
+            factorReplicacion > 3
+        ) {
             throw new Error(
-                "Este laboratorio utiliza replicación 1."
+                "El factor de replicación debe estar entre 1 y 3."
             );
         }
         // Obtener CSRF para la operacion POST

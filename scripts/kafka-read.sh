@@ -1,7 +1,7 @@
 #!/bin/bash
 set -e
 
-BOOTSTRAP="localhost:9092"
+BOOTSTRAP="kafka-1:29092"
 TOPICO="${1:-pedidos-creados}"
 
 echo "================================="
@@ -11,7 +11,7 @@ echo "Topico: $TOPICO"
 echo "Ctrl+C para salir."
 echo ""
 
-docker exec -it kafka /opt/kafka/bin/kafka-console-consumer.sh \
+docker exec -it kafka-1 /opt/kafka/bin/kafka-console-consumer.sh \
     --bootstrap-server "$BOOTSTRAP" \
     --topic "$TOPICO" \
     --from-beginning \

@@ -66,9 +66,9 @@ public class KafkaAdminController {
             return ResponseEntity.badRequest().body(Map.of(
                     "error", "Las particiones deben estar entre 1 y 20."));
         }
-        if (solicitud.replicas() != 1) {
+        if (solicitud.replicas() < 1 || solicitud.replicas() > 3) {
             return ResponseEntity.badRequest().body(Map.of(
-                    "error", "El laboratorio utiliza replicacion 1."));
+                    "error", "La replicacion debe estar entre 1 y 3."));
         }
         try {
             Map<String, Object> resultado = servicio.crearTopico(

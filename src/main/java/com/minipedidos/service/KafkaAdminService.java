@@ -28,13 +28,19 @@ public class KafkaAdminService {
         private static final long TIEMPO_ESPERA_SEGUNDOS = 10;
 
         private final AdminClient admin;
+        private final int replicasMaximas;
+        private final int minInsyncReplicas;
 
         public KafkaAdminService(
-                        @Value("${spring.kafka.bootstrap-servers}") String bootstrapServers) {
+                        @Value("${spring.kafka.bootstrap-servers}") String bootstrapServers,
+                        @Value("${app.kafka.topic.replicas:3}") int replicasMaximas,
+                        @Value("${app.kafka.topic.min-insync-replicas:2}") int minInsyncReplicas) {
                 Properties propiedades = new Properties();
                 propiedades.put(AdminClientConfig.BOOTSTRAP_SERVERS_CONFIG, bootstrapServers);
                 propiedades.put(AdminClientConfig.REQUEST_TIMEOUT_MS_CONFIG, "5000");
                 this.admin = AdminClient.create(propiedades);
+                this.replicasMaximas = replicasMaximas;
+                this.minInsyncReplicas = minInsyncReplicas;
         }
 
         @PreDestroy
@@ -96,14 +102,17 @@ public class KafkaAdminService {
                 if (cantidadParticiones < 1 || cantidadParticiones > 20) {
                         throw new IllegalArgumentException("Las particiones deben estar entre 1 y 20.");
                 }
-                if (factorReplicacion != 1) {
-                        throw new IllegalArgumentException("El laboratorio actual requiere replicacion 1.");
+                if (factorReplicacion < 1 || factorReplicacion > replicasMaximas) {
+                        throw new IllegalArgumentException(
+                                        "La replicacion debe estar entre 1 y " + replicasMaximas + ".");
                 }
+                // Con replicacion 1 no tiene sentido exigir dos copias en el ISR.
+                int minIsrTopico = Math.min(minInsyncReplicas, factorReplicacion);
                 NewTopic nuevoTopico = new NewTopic(nombre, cantidadParticiones, factorReplicacion);
                 nuevoTopico.configs(Map.of(
                                 "retention.ms", RETENCION_INICIAL,
                                 "cleanup.policy", "delete",
-                                "min.insync.replicas", "1"));
+                                "min.insync.replicas", Integer.toString(minIsrTopico)));
                 admin.createTopics(List.of(nuevoTopico)).all().get(TIEMPO_ESPERA_SEGUNDOS, TimeUnit.SECONDS);
                 Map<String, Object> resultado = new HashMap<>();
                 resultado.put("nombre", nombre);

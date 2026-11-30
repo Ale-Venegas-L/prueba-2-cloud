@@ -1,8 +1,8 @@
 #!/bin/bash
 set -e
 
-BOOTSTRAP="localhost:9092"
-GRUPOS=("minipedidos-consumidores" "minipedidos-auditoria")
+BOOTSTRAP="kafka-1:29092"
+GRUPOS=("minipedidos-consumidores" "minipedidos-auditoria" "minipedidos-streams")
 
 echo "================================="
 echo "  Consumer groups y offsets"
@@ -10,7 +10,7 @@ echo "================================="
 echo ""
 
 echo "Grupos registrados en Kafka:"
-docker exec kafka /opt/kafka/bin/kafka-consumer-groups.sh \
+docker exec kafka-1 /opt/kafka/bin/kafka-consumer-groups.sh \
     --list \
     --bootstrap-server "$BOOTSTRAP"
 echo ""
@@ -21,7 +21,7 @@ for GRUPO in "${GRUPOS[@]}"; do
     echo "================================="
     echo ""
 
-    if ! docker exec kafka /opt/kafka/bin/kafka-consumer-groups.sh \
+    if ! docker exec kafka-1 /opt/kafka/bin/kafka-consumer-groups.sh \
         --describe \
         --group "$GRUPO" \
         --bootstrap-server "$BOOTSTRAP"; then
