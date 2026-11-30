@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administración Kafka | MiniPedidos</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <h1>Administración de Kafka</h1>
+
+    <form id="form-admin">
+        <label for="operacion">Selecciona una operación</label>
+        <select name="operacion" id="operacion">
+            <option value="list">Listar tópicos</option>
+            <option value="consult">Consultar particiones y réplicas</option>
+            <option value="crear">Crear tópico</option>
+            <option value="config">Consultar configuraciones</option>
+            <option value="ret">Modificar retención</option>
+        </select>
+
+        <!-- Los campos se insertan dinámicamente según la operación -->
+        <div id="campos-admin"></div>
+
+        <button type="submit" id="btn-ejecutar">Ejecutar operación</button>
+    </form>
+
+    <div id="resultado" class="resultado" role="status" aria-live="polite"></div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>

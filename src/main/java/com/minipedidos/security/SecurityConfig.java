@@ -25,7 +25,7 @@ public class SecurityConfig {
                         .requestMatchers("/", "/index.html", "/style.css", "/script.js",
                                 "/css/**", "/js/**", "/favicon.ico", "/error", "/login")
                         .permitAll()
-                        .requestMatchers("/api/admin/kafka/**", "/admin/**").hasRole("ADMIN")
+                        .requestMatchers("/api/admin/kafka/**", "/admin", "/admin/**").hasRole("ADMIN")
                         .requestMatchers("/api/pedidos/**").permitAll()
                         .anyRequest().authenticated())
                 .formLogin(Customizer.withDefaults())
