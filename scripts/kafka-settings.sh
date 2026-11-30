@@ -1,7 +1,7 @@
 #!/bin/bash
 set -e
 
-TOPICO="pedidos-creados"
+TOPICOS=("pedidos-creados" "pedidos-alertas" "pedidos-errores")
 PARTICIONES=3
 
 echo "Verificando el contenedor Kafka..."
@@ -27,31 +27,40 @@ for intento in $(seq 1 30); do
     sleep 2
 done
 
-echo "Verificando tópico $TOPICO..."
+for TOPICO in "${TOPICOS[@]}"; do
+    echo "Verificando tópico $TOPICO..."
 
-if docker exec kafka /opt/kafka/bin/kafka-topics.sh \
-    --describe \
-    --topic "$TOPICO" \
-    --bootstrap-server localhost:9092 >/dev/null 2>&1; then
+    if docker exec kafka /opt/kafka/bin/kafka-topics.sh \
+        --describe \
+        --topic "$TOPICO" \
+        --bootstrap-server localhost:9092 >/dev/null 2>&1; then
 
-    echo "El tópico ya existe."
+        echo "El tópico $TOPICO ya existe."
 
-else
-    echo "Creando tópico..."
+    else
+        echo "Creando tópico $TOPICO..."
+
+        RETENCION=604800000
+        if [ "$TOPICO" = "pedidos-alertas" ]; then
+            RETENCION=259200000
+        fi
+        docker exec kafka /opt/kafka/bin/kafka-topics.sh \
+            --create \
+            --topic "$TOPICO" \
+            --bootstrap-server localhost:9092 \
+            --partitions "$PARTICIONES" \
+            --replication-factor 1 \
+            --config retention.ms="$RETENCION" \
+            --config cleanup.policy=delete \
+            --config min.insync.replicas=1
+    fi
+
+    echo "Mostrando configuración del tópico $TOPICO..."
 
     docker exec kafka /opt/kafka/bin/kafka-topics.sh \
-        --create \
+        --describe \
         --topic "$TOPICO" \
-        --bootstrap-server localhost:9092 \
-        --partitions "$PARTICIONES" \
-        --replication-factor 1
-fi
-
-echo "Mostrando configuración del tópico..."
-
-docker exec kafka /opt/kafka/bin/kafka-topics.sh \
-    --describe \
-    --topic "$TOPICO" \
-    --bootstrap-server localhost:9092
+        --bootstrap-server localhost:9092
+done
 
 echo "Configuración finalizada correctamente."

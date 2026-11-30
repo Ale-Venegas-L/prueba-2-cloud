@@ -6,10 +6,15 @@ import org.springframework.web.bind.annotation.GetMapping;
 @Controller
 public class AdminPageController {
 
-    // Spring Boot solo resuelve el welcome page en la raiz ("/"), no en
-    // subdirectorios. Este reenvio permite abrir el panel en "/admin/".
+    // Un unico panel de administracion, protegido por Spring Security.
     @GetMapping({"/admin", "/admin/"})
     public String panelAdministracion() {
         return "forward:/admin/index.html";
+    }
+
+    // La raiz redirige al panel; si no hay sesion, Security manda al login.
+    @GetMapping("/")
+    public String inicio() {
+        return "redirect:/admin/";
     }
 }

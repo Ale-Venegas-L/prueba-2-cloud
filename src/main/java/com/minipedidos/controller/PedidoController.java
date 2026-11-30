@@ -2,42 +2,41 @@ package com.minipedidos.controller;
 
 import com.minipedidos.model.Pedido;
 import com.minipedidos.producer.PedidoProducer;
+import com.minipedidos.repository.PedidoRepository;
 
 import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.concurrent.atomic.AtomicLong;
 
 @RestController
 @RequestMapping("/api/pedidos")
 public class PedidoController {
-    private final List<Pedido> pedidos = new ArrayList<>();
-    private final AtomicLong secuencia = new AtomicLong(1000);
+    private final PedidoRepository pedidos;
     private final PedidoProducer pedidoProducer;
 
-    public PedidoController(PedidoProducer pedidoProducer) {
+    public PedidoController(PedidoRepository pedidos, PedidoProducer pedidoProducer) {
+        this.pedidos = pedidos;
         this.pedidoProducer = pedidoProducer;
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public synchronized Pedido crearPedido(@Valid @RequestBody Pedido pedido) {
-        pedido.setPedidoId(secuencia.incrementAndGet());
+    public Pedido crearPedido(
+            @Valid @RequestBody Pedido pedido,
+            @RequestParam(name = "conClave", defaultValue = "false") boolean conClave) {
+        // El ID lo genera la base de datos; ignoramos cualquier valor enviado.
+        pedido.setPedidoId(null);
         pedido.setEstado("PENDIENTE");
-        pedidos.add(pedido);
-        pedidoProducer.enviarPedido(pedido);
-        return pedido;
+        Pedido guardado = pedidos.save(pedido);
+        pedidoProducer.enviarPedido(guardado, conClave);
+        return guardado;
     }
 
     @GetMapping
-    public synchronized List<Pedido> listarPedidos() {
-        return new ArrayList<>(pedidos);
+    public List<Pedido> listarPedidos() {
+        return pedidos.findAllByOrderByPedidoIdAsc();
     }
 }

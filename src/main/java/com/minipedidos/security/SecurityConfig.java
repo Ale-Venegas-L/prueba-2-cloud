@@ -22,13 +22,11 @@ public class SecurityConfig {
     public SecurityFilterChain filtroSeguridad(HttpSecurity http) throws Exception {
         http
                 .authorizeHttpRequests(autorizacion -> autorizacion
-                        .requestMatchers("/", "/index.html", "/style.css", "/script.js",
-                                "/css/**", "/js/**", "/favicon.ico", "/error", "/login")
-                        .permitAll()
+                        .requestMatchers("/", "/login", "/error", "/favicon.ico").permitAll()
                         .requestMatchers("/api/admin/kafka/**", "/admin", "/admin/**").hasRole("ADMIN")
                         .requestMatchers("/api/pedidos/**").permitAll()
                         .anyRequest().authenticated())
-                .formLogin(Customizer.withDefaults())
+                .formLogin(formulario -> formulario.defaultSuccessUrl("/admin/", true))
                 .logout(Customizer.withDefaults())
                 .csrf(csrf -> csrf
                         .ignoringRequestMatchers("/api/pedidos/**"));

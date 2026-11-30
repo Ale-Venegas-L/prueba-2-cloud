@@ -9,13 +9,40 @@ import org.springframework.kafka.config.TopicBuilder;
 public class KafkaTopicConfig {
 
     public static final String TOPICO_PEDIDOS = "pedidos-creados";
+    public static final String TOPICO_ALERTAS = "pedidos-alertas";
+    public static final String TOPICO_ERRORES = "pedidos-errores";
 
+    // Topico principal: pedidos creados por la API REST.
     @Bean
     public NewTopic pedidosCreados() {
         return TopicBuilder.name(TOPICO_PEDIDOS)
                 .partitions(3)
                 .replicas(1)
-                .config("retention.ms", "604800000")
+                .config("retention.ms", "604800000") // 7 dias
+                .config("cleanup.policy", "delete")
+                .config("min.insync.replicas", "1")
+                .build();
+    }
+
+    // Segundo topico: destino de alertas generadas a partir de los pedidos.
+    @Bean
+    public NewTopic pedidosAlertas() {
+        return TopicBuilder.name(TOPICO_ALERTAS)
+                .partitions(3)
+                .replicas(1)
+                .config("retention.ms", "259200000") // 3 dias
+                .config("cleanup.policy", "delete")
+                .config("min.insync.replicas", "1")
+                .build();
+    }
+
+    // Tercer topico: eventos que no pudieron procesarse (DLQ).
+    @Bean
+    public NewTopic pedidosErrores() {
+        return TopicBuilder.name(TOPICO_ERRORES)
+                .partitions(3)
+                .replicas(1)
+                .config("retention.ms", "604800000") // 7 dias
                 .config("cleanup.policy", "delete")
                 .config("min.insync.replicas", "1")
                 .build();

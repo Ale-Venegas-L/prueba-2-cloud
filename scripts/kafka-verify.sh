@@ -3,6 +3,7 @@ set -e
 
 TOPICO1="pedidos-creados"
 TOPICO2="pedidos-alertas"
+TOPICO3="pedidos-errores"
 PARTICIONES_ESPERADAS=3
 FACTOR_REPLICACION_ESPERADO=1
 
@@ -54,6 +55,7 @@ check_topic() {
 
 check_topic "$TOPICO1"
 check_topic "$TOPICO2"
+check_topic "$TOPICO3"
 
 echo "================================="
 echo "  Resumen de verificación"
