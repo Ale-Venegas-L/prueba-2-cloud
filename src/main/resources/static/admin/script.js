@@ -384,8 +384,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 for (const nombre of nombres) {
                     agregarFila(
                         nombre,
-                        ".",
-                        "."
+                        "—",
+                        "—"
                     );
                 }
                 estado.textContent =
@@ -402,7 +402,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     agregarFila(
                         `${datos.nombre} / P${p.particion}`,
                         `Líder: ${p.lider}`,
-                        p.replicas.join(", ")
+                        `Réplicas: ${p.replicas.join(", ")}`
                     );
                 }
                 detalle.textContent =
@@ -420,7 +420,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 for (const [clave, valor] of Object.entries(datos)) {
                     agregarFila(
                         clave,
-                        valor, "."
+                        valor, ""
                     );
                 }
                 detalle.textContent =

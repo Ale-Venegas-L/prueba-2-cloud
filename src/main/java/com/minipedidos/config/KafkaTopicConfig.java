@@ -15,21 +15,25 @@ public class KafkaTopicConfig {
 
     private final int replicas;
     private final int minInsyncReplicas;
+    private final int retentionDays;
 
     public KafkaTopicConfig(
             @Value("${app.kafka.topic.replicas:3}") int replicas,
-            @Value("${app.kafka.topic.min-insync-replicas:2}") int minInsyncReplicas) {
+            @Value("${app.kafka.topic.min-insync-replicas:2}") int minInsyncReplicas,
+            @Value("${app.kafka.topic.retention-days:7}") int retentionDays) {
         this.replicas = replicas;
         this.minInsyncReplicas = minInsyncReplicas;
+        this.retentionDays = retentionDays;
     }
 
     // Topico principal: pedidos creados por la API REST.
     @Bean
     public NewTopic pedidosCreados() {
+        long retentionMs = java.time.Duration.ofDays(retentionDays).toMillis();
         return TopicBuilder.name(TOPICO_PEDIDOS)
                 .partitions(3)
                 .replicas(replicas)
-                .config("retention.ms", "604800000") // 7 dias
+                .config("retention.ms", Long.toString(retentionMs))
                 .config("cleanup.policy", "delete")
                 .config("min.insync.replicas", Integer.toString(minInsyncReplicas))
                 .build();
@@ -38,10 +42,11 @@ public class KafkaTopicConfig {
     // Segundo topico: destino de alertas generadas a partir de los pedidos.
     @Bean
     public NewTopic pedidosAlertas() {
+        long retentionMs = java.time.Duration.ofDays(retentionDays - 4).toMillis(); // 3 dias
         return TopicBuilder.name(TOPICO_ALERTAS)
                 .partitions(3)
                 .replicas(replicas)
-                .config("retention.ms", "259200000") // 3 dias
+                .config("retention.ms", Long.toString(retentionMs))
                 .config("cleanup.policy", "delete")
                 .config("min.insync.replicas", Integer.toString(minInsyncReplicas))
                 .build();
@@ -50,10 +55,11 @@ public class KafkaTopicConfig {
     // Tercer topico: eventos que no pudieron procesarse (DLQ).
     @Bean
     public NewTopic pedidosErrores() {
+        long retentionMs = java.time.Duration.ofDays(retentionDays).toMillis(); // 7 dias
         return TopicBuilder.name(TOPICO_ERRORES)
                 .partitions(3)
                 .replicas(replicas)
-                .config("retention.ms", "604800000") // 7 dias
+                .config("retention.ms", Long.toString(retentionMs))
                 .config("cleanup.policy", "delete")
                 .config("min.insync.replicas", Integer.toString(minInsyncReplicas))
                 .build();

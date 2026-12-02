@@ -32,7 +32,13 @@ build/
 ### VS Code ###
 .vscode/
 
-### Base de datos H2 local ###
-data/
 
-req.md
+### Terraform ###
+infra/terraform/.terraform/
+infra/terraform/.terraform.lock.hcl
+infra/terraform/*.tfstate
+infra/terraform/*.tfstate.*
+infra/terraform/crash.log
+infra/terraform/terraform.tfvars
+
+data/

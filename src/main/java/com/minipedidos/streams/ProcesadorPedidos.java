@@ -56,7 +56,7 @@ public class ProcesadorPedidos {
         alerta.put("cliente", pedido.getCliente());
         alerta.put("producto", pedido.getProducto());
         alerta.put("cantidad", pedido.getCantidad());
-        alerta.put("estadoPedido", pedido.getEstado());
+        alerta.put("estadoPedido", pedido.getEstado().toString());
         alerta.put("severidad", pedido.getCantidad() >= CANTIDAD_SEVERIDAD_ALTA ? "ALTA" : "MEDIA");
         alerta.put("mensaje", String.format(
                 "Pedido %d de %s requiere revision: %d unidades de %s",

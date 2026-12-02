@@ -5,8 +5,11 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.Enumerated;
+import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 
 @Entity
 @Table(name = "pedidos")
@@ -17,15 +20,19 @@ public class Pedido {
     private Long pedidoId;
 
     @NotBlank(message = "El cliente es obligatorio")
+    @Size(max = 120, message = "El cliente no puede superar los 120 caracteres")
     private String cliente;
 
     @NotBlank(message = "El producto es obligatorio")
+    @Size(max = 120, message = "El producto no puede superar los 120 caracteres")
     private String producto;
 
     @Min(value = 1, message = "La cantidad debe ser mayor que cero")
+    @Max(value = 9999, message = "La cantidad no puede superar 9999")
     private int cantidad;
 
-    private String estado;
+    @Enumerated(jakarta.persistence.EnumType.STRING)
+    private PedidoEstado estado;
 
     public Pedido() {
     }
@@ -62,11 +69,11 @@ public class Pedido {
         this.cantidad = cantidad;
     }
 
-    public String getEstado() {
+    public PedidoEstado getEstado() {
         return estado;
     }
 
-    public void setEstado(String estado) {
+    public void setEstado(PedidoEstado estado) {
         this.estado = estado;
     }
 }

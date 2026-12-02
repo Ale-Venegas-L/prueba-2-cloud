@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light">
+    <title>MiniPedidos | Acceso administrativo</title>
+    <link rel="stylesheet" href="/admin/style.css">
+    <script src="/js/login.js" defer></script>
+</head>
+
+<body class="pagina-login">
+    <main class="tarjeta-login">
+        <div class="marca-admin">
+            <span class="marca-admin__icono" aria-hidden="true">MP</span>
+            <div>
+                <h1>MiniPedidos</h1>
+                <p>Panel de administración</p>
+            </div>
+        </div>
+
+        <form id="form-login" action="/login" method="post">
+            <input type="hidden" id="csrf-token" name="_csrf" value="">
+
+            <label for="username">Usuario</label>
+            <input type="text" id="username" name="username" autocomplete="username" required autofocus>
+
+            <label for="password">Clave</label>
+            <input type="password" id="password" name="password" autocomplete="current-password" required>
+
+            <p id="login-error" class="error-login" role="alert" hidden></p>
+
+            <button type="submit" id="btn-login" disabled>Ingresar</button>
+        </form>
+
+        <p class="login-hint">
+            Usuario de desarrollo: <code>admin</code> / <code>admin123</code>
+        </p>
+        <p class="login-volver"><a href="/">Volver a pedidos</a></p>
+    </main>
+</body>
+
+</html>

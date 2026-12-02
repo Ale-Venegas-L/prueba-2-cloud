@@ -5,17 +5,25 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MiniPedidos V2 | Administración Kafka</title>
-    <link rel="stylesheet" href="style.css">
-    <script src="script.js" defer></script>
+    <meta name="color-scheme" content="light">
+    <link rel="stylesheet" href="/admin/style.css">
+    <script src="/admin/script.js" defer></script>
 </head>
 
 <body>
+    <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
     <!-- Encabezado y sesion autenticada -->
     <header class="encabezado">
         <div class="encabezado-contenido">
             <div class="identidad-sistema">
-                <h1>MiniPedidos V2</h1>
-                <p>Panel de Administración de Apache Kafka</p>
+                <div class="marca-admin">
+                    <span class="marca-admin__icono" aria-hidden="true">MP</span>
+                    <div>
+                        <h1>MiniPedidos V2</h1>
+                        <p>Panel de Administración de Apache Kafka</p>
+                    </div>
+                </div>
             </div>
             <div id="panel-usuario" class="panel-usuario" aria-label="Información de la sesión">
                 <div class="informacion-usuario">
@@ -33,7 +41,12 @@
             </div>
         </div>
     </header>
-    <main class="contenedor">
+    <nav class="navegacion-admin" aria-label="Navegación del panel">
+        <a class="enlace-navegacion" href="/">Pedidos</a>
+        <a class="enlace-navegacion activo" href="/admin/" aria-current="page">Kafka</a>
+        <span class="usuario-actual">Consola de administración</span>
+    </nav>
+    <main id="contenido" class="contenedor">
         <section class="tarjeta">
             <h2>Administración de tópicos</h2>
             <p>Consulta y administra tópicos, particiones, réplicas
@@ -72,15 +85,16 @@
         <section class="tarjeta">
             <h2>Resultados de la operación</h2>
             <div id="estado-operacion" role="status" aria-live="polite">
-                Interfaz en preparación.
+                Selecciona una operación para comenzar.
             </div>
             <div class="tabla-contenedor">
                 <table id="tabla-resultados">
+                    <caption class="sr-only">Resultados de la operación</caption>
                     <thead>
                         <tr>
-                            <th>Tópico</th>
-                            <th>Particiones</th>
-                            <th>Réplicas</th>
+                            <th scope="col">Elemento</th>
+                            <th scope="col">Valor</th>
+                            <th scope="col">Detalle</th>
                         </tr>
                     </thead>
                     <tbody id="cuerpo-resultados"></tbody>

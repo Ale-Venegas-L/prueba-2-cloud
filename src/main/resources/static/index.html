@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="MiniPedidos: registra, consulta, edita y elimina pedidos.">
+    <meta name="color-scheme" content="light">
+    <title>MiniPedidos | Pedidos</title>
+    <link rel="stylesheet" href="/css/pedidos.css">
+    <script src="/js/pedidos.js" defer></script>
+</head>
+
+<body>
+    <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+    <header class="topbar">
+        <div class="wrap topbar__inner">
+            <a class="brand" href="/">MiniPedidos</a>
+            <nav class="nav" aria-label="Navegación principal">
+                <a class="nav__link nav__link--active" href="/" aria-current="page">Pedidos</a>
+                <a class="nav__link" href="/admin/">Panel Kafka</a>
+            </nav>
+        </div>
+    </header>
+
+    <main id="contenido" class="wrap page">
+        <div class="page__head">
+            <h1>Pedidos</h1>
+            <p>Crea, edita y elimina pedidos. Cada pedido nuevo se publica en Apache Kafka.</p>
+        </div>
+
+        <dl class="stats" aria-label="Resumen de pedidos">
+            <div class="stat">
+                <dt>Pedidos</dt>
+                <dd id="stat-total">0</dd>
+            </div>
+            <div class="stat">
+                <dt>Pendientes</dt>
+                <dd id="stat-pendientes">0</dd>
+            </div>
+            <div class="stat">
+                <dt>Unidades</dt>
+                <dd id="stat-unidades">0</dd>
+            </div>
+            <div class="stat">
+                <dt>Clientes</dt>
+                <dd id="stat-clientes">0</dd>
+            </div>
+        </dl>
+
+        <div class="layout">
+            <section class="card" aria-labelledby="titulo-nuevo">
+                <h2 id="titulo-nuevo">Nuevo pedido</h2>
+
+                <form id="form-pedido" novalidate>
+                    <div class="field">
+                        <label for="cliente">Cliente</label>
+                        <input type="text" id="cliente" name="cliente" placeholder="Ej: Ana Torres"
+                            maxlength="120" autocomplete="name" required>
+                    </div>
+                    <div class="field">
+                        <label for="producto">Producto</label>
+                        <input type="text" id="producto" name="producto" placeholder="Ej: Monitor 27\""
+                            maxlength="120" autocomplete="off" required>
+                    </div>
+                    <div class="field">
+                        <label for="cantidad">Cantidad</label>
+                        <input type="number" id="cantidad" name="cantidad" min="1" max="9999" step="1"
+                            value="1" inputmode="numeric" required>
+                    </div>
+                    <label class="check" for="con-clave">
+                        <input type="checkbox" id="con-clave" name="conClave">
+                        <span>
+                            Usar el cliente como clave de partición
+                            <small>Mantiene los pedidos del mismo cliente en la misma partición de Kafka.</small>
+                        </span>
+                    </label>
+                    <p id="form-error" class="form-error" role="alert" hidden></p>
+                    <button type="submit" id="btn-crear" class="btn btn--block">Registrar pedido</button>
+                </form>
+            </section>
+
+            <section class="card" aria-labelledby="titulo-lista">
+                <div class="card__head">
+                    <div>
+                        <h2 id="titulo-lista">Pedidos registrados</h2>
+                        <p id="resumen-lista" class="muted">Cargando pedidos...</p>
+                    </div>
+                    <div class="toolbar">
+                        <label class="sr-only" for="buscar">Buscar pedidos</label>
+                        <input type="search" id="buscar" placeholder="Buscar por cliente, producto o ID"
+                            autocomplete="off">
+                        <button type="button" id="btn-actualizar" class="btn btn--ghost">Actualizar</button>
+                    </div>
+                </div>
+
+                <div id="estado-carga" class="state" role="status" aria-live="polite">
+                    <span class="spinner" aria-hidden="true"></span>
+                    Cargando pedidos...
+                </div>
+
+                <div id="estado-vacio" class="empty" hidden>
+                    <h3>Todavía no hay pedidos</h3>
+                    <p>Usa el formulario para registrar el primer pedido.</p>
+                </div>
+
+                <div id="tabla-wrap" class="table-wrap" hidden>
+                    <table>
+                        <caption class="sr-only">Listado de pedidos registrados</caption>
+                        <thead>
+                            <tr>
+                                <th scope="col">ID</th>
+                                <th scope="col">Cliente</th>
+                                <th scope="col">Producto</th>
+                                <th scope="col">Cantidad</th>
+                                <th scope="col">Estado</th>
+                                <th scope="col" class="th-acciones">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cuerpo-pedidos"></tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="wrap">
+            <p>Cloud Native I · MiniPedidos V2 · Apache Kafka</p>
+        </div>
+    </footer>
+
+    <!-- Edición de pedido -->
+    <dialog id="dialogo-edicion" class="modal" aria-labelledby="titulo-edicion">
+        <form id="form-edicion" novalidate>
+            <header class="modal__head">
+                <h2 id="titulo-edicion">Editar pedido <span id="edicion-referencia"></span></h2>
+                <button type="button" class="icon-btn" data-cerrar-edicion aria-label="Cerrar">×</button>
+            </header>
+            <div class="modal__body">
+                <input type="hidden" id="edicion-id">
+                <div class="field">
+                    <label for="edicion-cliente">Cliente</label>
+                    <input type="text" id="edicion-cliente" maxlength="120" required>
+                </div>
+                <div class="field">
+                    <label for="edicion-producto">Producto</label>
+                    <input type="text" id="edicion-producto" maxlength="120" required>
+                </div>
+                <div class="field-row">
+                    <div class="field">
+                        <label for="edicion-cantidad">Cantidad</label>
+                        <input type="number" id="edicion-cantidad" min="1" max="9999" step="1" required>
+                    </div>
+                    <div class="field">
+                        <label for="edicion-estado">Estado</label>
+                        <select id="edicion-estado">
+                            <option value="PENDIENTE">Pendiente</option>
+                            <option value="EN_PROCESO">En proceso</option>
+                            <option value="COMPLETADO">Completado</option>
+                            <option value="CANCELADO">Cancelado</option>
+                        </select>
+                    </div>
+                </div>
+                <p id="edicion-error" class="form-error" role="alert" hidden></p>
+            </div>
+            <footer class="modal__foot">
+                <button type="button" class="btn btn--ghost" data-cerrar-edicion>Cancelar</button>
+                <button type="submit" id="btn-guardar" class="btn">Guardar cambios</button>
+            </footer>
+        </form>
+    </dialog>
+
+    <!-- Confirmación de eliminación -->
+    <dialog id="dialogo-eliminar" class="modal modal--sm" aria-labelledby="titulo-eliminar">
+        <form id="form-eliminar">
+            <header class="modal__head">
+                <h2 id="titulo-eliminar">Eliminar pedido</h2>
+                <button type="button" class="icon-btn" data-cerrar-eliminar aria-label="Cerrar">×</button>
+            </header>
+            <div class="modal__body">
+                <p class="modal__text">
+                    ¿Eliminar el pedido <strong id="eliminar-referencia"></strong>
+                    de <strong id="eliminar-cliente"></strong>?
+                </p>
+                <p class="modal__warning">Esta acción no se puede deshacer.</p>
+            </div>
+            <footer class="modal__foot">
+                <button type="button" class="btn btn--ghost" data-cerrar-eliminar>Cancelar</button>
+                <button type="submit" id="btn-eliminar" class="btn btn--danger">Eliminar pedido</button>
+            </footer>
+        </form>
+    </dialog>
+
+    <div id="toasts" class="toasts" aria-live="polite" aria-atomic="false"></div>
+</body>
+
+</html>
