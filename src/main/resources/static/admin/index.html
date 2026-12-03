@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MiniPedidos V2 | Administración Kafka</title>
     <meta name="color-scheme" content="light">
-    <link rel="stylesheet" href="/css/pedidos.css">
+    <link rel="stylesheet" href="../style.css">
     <script src="/admin/script.js" defer></script>
 </head>
 
@@ -18,13 +18,16 @@
         <div class="encabezado-contenido">
             <div class="identidad-sistema">
                 <div class="marca-admin">
-                    <span class="marca-admin__icono" aria-hidden="true">MP</span>
                     <div>
                         <h1>MiniPedidos V2</h1>
                         <p>Panel de Administración de Apache Kafka</p>
                     </div>
                 </div>
             </div>
+            <nav class="nav">
+                <a class="nav__link nav__link--active" href="/">Pedidos</a>
+                <a class="nav__link" href="/admin/">Panel Kafka</a>
+            </nav>
             <div id="panel-usuario" class="panel-usuario" aria-label="Información de la sesión">
                 <div class="informacion-usuario">
                     <span class="etiqueta-usuario">Usuario conectado</span>
@@ -41,11 +44,6 @@
             </div>
         </div>
     </header>
-    <nav class="navegacion-admin" aria-label="Navegación del panel">
-        <a class="enlace-navegacion" href="/">Pedidos</a>
-        <a class="enlace-navegacion activo" href="/admin/" aria-current="page">Kafka</a>
-        <span class="usuario-actual">Consola de administración</span>
-    </nav>
     <main id="contenido" class="contenedor">
         <section class="tarjeta">
             <h2>Administración de tópicos</h2>

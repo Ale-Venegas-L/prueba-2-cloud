@@ -7,20 +7,28 @@
     <meta name="description" content="MiniPedidos: registra, consulta, edita y elimina pedidos.">
     <meta name="color-scheme" content="light">
     <title>MiniPedidos | Pedidos</title>
-    <link rel="stylesheet" href="/css/pedidos.css">
+    <link rel="stylesheet" href="style.css">
     <script src="/js/pedidos.js" defer></script>
 </head>
 
 <body>
     <a class="skip-link" href="#contenido">Saltar al contenido</a>
 
-    <header class="topbar">
-        <div class="wrap topbar__inner">
-            <a class="brand" href="/">MiniPedidos</a>
-            <nav class="nav" aria-label="Navegación principal">
-                <a class="nav__link nav__link--active" href="/" aria-current="page">Pedidos</a>
-                <a class="nav__link" href="/admin/">Panel Kafka</a>
-            </nav>
+    <header class="encabezado">
+        <div class="encabezado-contenido">
+            <div class="identidad-sistema">
+                <div class="marca-admin">
+                    <div>
+                        <h1>MiniPedidos V2</h1>
+                        <p>Panel de Administración de Apache Kafka</p>
+                    </div>
+                </div>
+                <nav class="nav">
+                    <a class="nav__link nav__link--active" href="/">Pedidos</a>
+                    <a class="nav__link" href="/admin/">Panel Kafka</a>
+                </nav>
+            </div>
+
         </div>
     </header>
 
@@ -56,18 +64,18 @@
                 <form id="form-pedido" novalidate>
                     <div class="field">
                         <label for="cliente">Cliente</label>
-                        <input type="text" id="cliente" name="cliente" placeholder="Ej: Ana Torres"
-                            maxlength="120" autocomplete="name" required>
+                        <input type="text" id="cliente" name="cliente" placeholder="Ej: Ana Torres" maxlength="120"
+                            autocomplete="name" required>
                     </div>
                     <div class="field">
                         <label for="producto">Producto</label>
                         <input type="text" id="producto" name="producto" placeholder="Ej: Monitor 27\""
-                            maxlength="120" autocomplete="off" required>
+                            maxlength=" 120" autocomplete="off" required>
                     </div>
                     <div class="field">
                         <label for="cantidad">Cantidad</label>
-                        <input type="number" id="cantidad" name="cantidad" min="1" max="9999" step="1"
-                            value="1" inputmode="numeric" required>
+                        <input type="number" id="cantidad" name="cantidad" min="1" max="9999" step="1" value="1"
+                            inputmode="numeric" required>
                     </div>
                     <label class="check" for="con-clave">
                         <input type="checkbox" id="con-clave" name="conClave">
